@@ -1,0 +1,13 @@
+# Aucun média (voix, rendus, vidéos source) dans le dépôt
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.mp4
+*.mov
+*.mkv
+*.webm
+segments/
