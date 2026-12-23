@@ -111,14 +111,14 @@ scene('#F68B1E',sc=>{const b=board(4,sc);
  /* l'en-tête orange descend pour laisser la marge haute */
  b.bg.style.top='60px';box(b.root,0,0,756,62,'background:'+'#F68B1E;z-index:0');b.root.insertBefore(b.root.lastChild,b.bg);
  const top=group(b.root,0,80,.85,378,195);
+ const people=group(b.root,0,-70,.62,360,550);
  const low=group(b.root,0,-187,.82,378,795);
- const people=group(b.root,0,3,.62,360,550);
  const title=b.sp('title',top),man=b.sp('man',people);
  const objs=['parcelA','calc','phone','moto','parcelB','parcelC'].map(n=>b.sp(n,people));
  const cards=['c1','c2','c3','c4'].map(n=>b.sp(n,low));
  const d=digit(sc,3);
  /* case visée, exprimée dans le repère du groupe « people » */
- const target=c=>{const X=378+(c.cx-378)*.82,Y=795+(c.cy-795)*.82-187;return[360+(X-360)/.62,550+(Y-3-550)/.62]};
+ const target=c=>{const X=378+(c.cx-378)*.82,Y=795+(c.cy-795)*.82-187;return[360+(X-360)/.62,550+(Y+70-550)/.62]};
  return t=>{const u=C[3];d(t,u,230,290);enter(title,t,u+1.0,0,-40);enter(man,t,u+1.0,-200,0,{y:float(t,0,4)});
   objs.forEach((e,i)=>{const c=i<4?cards[i]:cards[i-4],T=i<4?at(3,i)+(i?0:.9):at(3,3)+.2+(i-4)*.15,[x,y]=target(c),k=out(p(t,T,.6));
    set(e,{x:(x-e.cx)*k,y:(y-e.cy)*k-Math.sin(k*Math.PI)*90+float(t,i,8)*(1-k),s:back(p(t,u+1.1+i*.08,.4))*(1-.7*k),o:k>=1?0:1})});
