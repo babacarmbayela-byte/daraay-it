@@ -3,12 +3,13 @@
 import asyncio, json, os, subprocess, sys
 import edge_tts
 A = sys.argv[1]
+PROJ = os.environ.get("PROJET") or os.path.dirname(os.path.abspath(__file__))
 VOICE = sys.argv[2] if len(sys.argv) > 2 else "fr-FR-RemyMultilingualNeural"
 # graphies pour le moteur seulement, les sous-titres gardent l'orthographe normale
 SAY = {"Wave": "Wéïve", "14": "quatorze"}
 
 async def main():
-    lines = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lines.json")))
+    lines = json.load(open(os.path.join(PROJ, "lines.json")))
     for s, scene in enumerate(lines):
         for i, text in enumerate(scene):
             for a, b in SAY.items():

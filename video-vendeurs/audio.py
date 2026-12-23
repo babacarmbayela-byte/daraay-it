@@ -3,9 +3,9 @@
 import json, subprocess, sys, wave
 import numpy as np
 A, OUT = sys.argv[1], sys.argv[2]
-SR, DUR = 48000, 50
-N = SR * DUR
 TL = json.load(open(f"{A}/timeline.json"))
+SR, DUR = 48000, TL["cuts"][-1]
+N = SR * DUR
 rng = np.random.default_rng(7)
 
 def add(buf, t, x, g=1.0):
@@ -57,14 +57,21 @@ def whoosh():
     return x * np.sin(np.pi*t/.7)**3
 at = lambda s, i: next(l["t0"] for l in TL["lines"] if l["s"] == s and l["i"] == i)
 for c in TL["cuts"][1:-1]: add(sfx, c - .36, whoosh(), .55)
-for k in range(6): add(sfx, .25 + k*.09, pop(), .2)
-for t in (7.7, 40.7, 40.0 + .2, 45.2, 45.4, 45.7): add(sfx, t, pop(), .28)
-add(sfx, TL["cuts"][2 - 1] + 1.1, pop(), .5)
-add(sfx, TL["cuts"][2] + 2.4, click(), .7)
-for i in (1, 2, 3, 4): add(sfx, at(2, i) - .1, click(), .5); add(sfx, at(2, i) + .9, check(), .22)
-for i in (1, 2, 3): add(sfx, at(3, i) - .1, pop(), .3)
-for i in range(6): add(sfx, at(4, 1) + .15 + i*.22, pop(), .22)
-for i in range(7): add(sfx, at(5, 1) + i*.13 + .2, click(), .35)
+def coin():
+    t = tt(.3); return (np.sin(2*np.pi*2100*t) + .6*np.sin(2*np.pi*3150*t)) * np.exp(-t*18) * np.minimum(1, t*900)
+if "sfx" in TL:  # instants donnés par le projet : {"pop": [...], "click": [...], ...}
+    kinds = {"pop": (pop, .28), "click": (click, .5), "check": (check, .22), "coin": (coin, .2)}
+    for k, times in TL["sfx"].items():
+        for t in times: add(sfx, t, kinds[k][0](), kinds[k][1])
+else:
+    for k in range(6): add(sfx, .25 + k*.09, pop(), .2)
+    for t in (7.7, 40.7, 40.0 + .2, 45.2, 45.4, 45.7): add(sfx, t, pop(), .28)
+    add(sfx, TL["cuts"][2 - 1] + 1.1, pop(), .5)
+    add(sfx, TL["cuts"][2] + 2.4, click(), .7)
+    for i in (1, 2, 3, 4): add(sfx, at(2, i) - .1, click(), .5); add(sfx, at(2, i) + .9, check(), .22)
+    for i in (1, 2, 3): add(sfx, at(3, i) - .1, pop(), .3)
+    for i in range(6): add(sfx, at(4, 1) + .15 + i*.22, pop(), .22)
+    for i in range(7): add(sfx, at(5, 1) + i*.13 + .2, click(), .35)
 
 voice = np.zeros(N)
 for l in TL["lines"]:

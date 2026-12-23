@@ -2,10 +2,13 @@
 """Place chaque réplique dans sa scène. Usage : timeline.py ASSETS"""
 import json, os, subprocess, sys
 A = sys.argv[1]
-here = os.path.dirname(os.path.abspath(__file__))
+here = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.abspath(__file__))
+cfg = os.path.join(here, "projet.json")
+cfg = json.load(open(cfg)) if os.path.exists(cfg) else {}
 lines = json.load(open(os.path.join(here, "lines.json")))
-CUTS = [0, 6.6, 11, 26, 35, 40, 45, 50]
+CUTS = cfg.get("cuts", [0, 6.6, 11, 26, 35, 40, 45, 50])
 out = {"cuts": CUTS, "lines": []}
+if "sfx" in cfg: out["sfx"] = cfg["sfx"]
 for s, scene in enumerate(lines):
     d = [float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
          "format=duration", "-of", "csv=p=0", f"{A}/v{s}_{i}.wav"])) for i in range(len(scene))]
