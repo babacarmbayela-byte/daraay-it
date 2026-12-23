@@ -115,12 +115,13 @@ scene('#F68B1E',sc=>{const b=board(4,sc);
  const low=group(b.root,0,-187,.82,378,795);
  const title=b.sp('title',top),man=b.sp('man',people);
  const objs=['parcelA','calc','phone','moto','parcelB','parcelC'].map(n=>b.sp(n,people));
- const cards=['c1','c2','c3','c4'].map(n=>b.sp(n,low));
+ const cards=['c1','c2','c3'].map(n=>b.sp(n,low));
+ const third=cards[2];third.style.left=parseFloat(third.style.left)+(378-third.cx)+'px';third.cx=378;
  const d=digit(sc,3);
  /* case visée, exprimée dans le repère du groupe « people » */
  const target=c=>{const X=378+(c.cx-378)*.82,Y=795+(c.cy-795)*.82-187;return[360+(X-360)/.62,550+(Y+70-550)/.62]};
  return t=>{const u=C[3];d(t,u,230,290);enter(title,t,u+1.0,0,-40);enter(man,t,u+1.0,-200,0,{y:float(t,0,4)});
-  objs.forEach((e,i)=>{const c=i<4?cards[i]:cards[i-4],T=i<4?at(3,i)+(i?0:.9):at(3,3)+.2+(i-4)*.15,[x,y]=target(c),k=out(p(t,T,.6));
+  objs.forEach((e,i)=>{const c=cards[Math.min(i,2)],T=i<3?at(3,i)+(i?0:.9):at(3,2)+.2+(i-3)*.15,[x,y]=target(c),k=out(p(t,T,.6));
    set(e,{x:(x-e.cx)*k,y:(y-e.cy)*k-Math.sin(k*Math.PI)*90+float(t,i,8)*(1-k),s:back(p(t,u+1.1+i*.08,.4))*(1-.7*k),o:k>=1?0:1})});
   cards.forEach((c,i)=>pop(c,t,at(3,i)+(i?0:.9)+.4))}});
 
@@ -137,7 +138,8 @@ scene('#fff3e2',sc=>{const b=board(5,sc);
 
 /* 6 — paiement */
 scene('#fff3e2',sc=>{const b=board(6,sc);
- const low=group(b.root,0,-62,.93,378,436);
+ const low=group(b.root,0,-62,.86,378,436);
+ const note=box(b.root,118,934,520,54,'background:#111;color:#fff;border-radius:999px;text-align:center;font-weight:800;font-size:28px;line-height:54px;white-space:nowrap','Pour les commandes livrées');
  const title=b.sp('title');
  const cal=b.sp('calendar',low);
  const oks=[1,2,3,4].map(i=>b.sp('ok'+i,low));
@@ -147,12 +149,14 @@ scene('#fff3e2',sc=>{const b=board(6,sc);
  return t=>{const u=C[5];d(t,u,230,330);enter(title,t,u+.95,0,-50);pop(cal,t,u+.8);
   oks.forEach((e,i)=>pop(e,t,u+1.1+i*.4));pop(par,t,u+1.2,{y:float(t,0,9)});pop(lab,t,u+1.4,{y:float(t,1,5)});
   money.forEach((e,i)=>enter(e,t,u+1.6+i*.12,0,-260,{y:float(t,i,8),r:Math.sin(t*3+i)*6}));
+  rise(note,t,at(5,1)-.1,30);
   enter(hand,t,u+2.2,200,120,{y:Math.max(0,Math.sin(t*8))*-8})}});
 
 /* 7 — appel à l'action */
 scene('#F68B1E',sc=>{const b=board(7,sc);
- const logo=box(b.root,313,178,130,122,'background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 24px rgba(0,0,0,.2)','<img src="logo.png" style="width:114px;height:114px">');
- const g=group(b.root,0,44,.85,378,258);
+ const logo=box(b.root,325,174,106,104,'background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 24px rgba(0,0,0,.2)','<img src="logo.png" style="width:96px;height:96px">');
+ const g=group(b.root,0,28,.78,378,258);
+ const tel=box(b.root,88,930,580,66,'background:#111;color:#fff;border:4px solid #FFC928;border-radius:999px;text-align:center;font-weight:800;font-size:29px;line-height:58px;white-space:nowrap','Service vendeur : 77 476 51 01');
  const me=b.sp('presenter',g),parcel=b.sp('box',g);
  const icons=['i1','i2','i3','i4','i5'].map(n=>b.sp(n,g));
  /* libellé corrigé (la planche disait « Millions of clients ») */
@@ -162,6 +166,7 @@ scene('#F68B1E',sc=>{const b=board(7,sc);
  return t=>{const u=C[6];pop(logo,t,u+.2);enter(me,t,u+.15,0,420,{y:float(t,0,3)});
   icons.forEach((e,i)=>pop(e,t,u+.4+i*.2,{y:float(t,i,5)}));rise(lab,t,u+.75,10);if(t>u+1)lab.style.transform=`translateY(${float(t,1,5)}px)`;
   pop(parcel,t,u+1.4,{y:float(t,2,10),r:Math.sin(t*2)*4});
+  pop(tel,t,u+1.3);
   const beat=(t-u)%1;pop(btn,t,u+.6,{s:1+.05*Math.sin(beat*Math.PI*2)});set(ring,{s:1+.12*beat,o:t>u+1?1-beat:0})}});
 const sub=document.querySelector('#sub span'),parcel=document.getElementById('parcel');
 window.render=t=>{
