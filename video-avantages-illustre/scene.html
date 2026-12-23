@@ -1,0 +1,178 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:600;src:url(poppins-latin-600-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(poppins-latin-700-normal.woff2)}
+@font-face{font-family:P;font-weight:800;src:url(poppins-latin-800-normal.woff2)}
+@font-face{font-family:P;font-weight:900;src:url(poppins-latin-900-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;background:#000}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.a{position:absolute;transform-origin:center}
+.title{left:60px;width:960px;top:270px;text-align:center;font-weight:900;font-size:92px;line-height:1.12}
+.sh{box-shadow:0 24px 50px rgba(0,0,0,.22)}
+.who{bottom:0;filter:drop-shadow(0 20px 35px rgba(0,0,0,.4))}
+.chip{border-radius:999px;padding:18px 44px;font-weight:800;white-space:nowrap}
+#sub{position:absolute;left:60px;width:960px;top:1430px;height:140px;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+#sub span{background:rgba(0,0,0,.84);color:#fff;font-weight:700;font-size:42px;line-height:1.3;padding:14px 30px;border-radius:26px;text-align:center;max-width:940px;text-wrap:balance}
+#parcel{position:absolute;left:0;top:0;width:200px;height:200px;z-index:40;display:none}
+.screen{position:absolute;inset:0;background:#f4f4f4;overflow:hidden}
+.screen img{position:absolute;display:block}
+.field{left:50px;width:520px;height:100px;border:3px solid #ccc;border-radius:16px;background:#fff;font-weight:700;font-size:38px;color:#111;padding:22px 30px}
+</style>
+<body>
+<div id="stage"></div>
+<div id="sub"><span></span></div>
+<svg id="parcel" viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#F68B1E"/><rect x="82" width="36" height="200" fill="#FFC928"/><path d="M82 0h36v60l-18-14-18 14z" fill="#e07a10"/><rect x="20" y="145" width="42" height="34" rx="4" fill="#fff"/></svg>
+<script src="timeline.js"></script>
+<script src="meta.js"></script>
+<script>
+const C=TL.cuts, L=TL.lines, at=(s,i)=>L.find(l=>l.s==s&&l.i==i).t0;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,t0,d)=>clamp((t-t0)/d);
+const out=x=>1-Math.pow(1-x,3);
+const back=x=>x<=0?0:x>=1?1:1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
+const stage=document.getElementById('stage');
+function h(parent,html){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstElementChild;parent.appendChild(e);return e}
+function box(parent,x,y,w,hh,css,inner=''){return h(parent,`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;${css}">${inner}</div>`)}
+function set(e,{x=0,y=0,s=1,r=0,o=1}){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o}
+const pop=(e,t,t0,extra={})=>set(e,{...extra,s:back(p(t,t0,.45))*(extra.s??1),o:t<t0?0:1});
+const rise=(e,t,t0,d=60)=>set(e,{y:(1-out(p(t,t0,.45)))*d,o:p(t,t0,.25)});
+const W=[268,261,267,265,266];
+function who(parent,n,cx,k){const hh=756*k,w=W[n-1]*k;return h(parent,`<img class="a who" src="p${n}.png" style="left:${cx-w/2}px;height:${hh}px;width:${w}px">`)}
+const svg=(w,hh,vb,body)=>`<svg width="${w}" height="${hh}" viewBox="${vb}">${body}</svg>`;
+function blobs(sc,c){const b=[];[[-160,120,420],[800,640,460],[-100,1350,380],[760,1600,420]].forEach(([x,y,d],i)=>b.push(box(sc,x,y,d,d,`border-radius:50%;background:${c};`)));return t=>b.forEach((e,i)=>set(e,{x:Math.sin(t*.6+i*2)*30,y:Math.cos(t*.5+i)*30}))}
+const scenes=[];
+function scene(bg,build){const sc=h(stage,`<div class="sc" style="background:${bg}"></div>`);scenes.push({sc,f:build(sc)})}
+
+/* produits plats */
+const PROD=[
+ `<path d="M30 25l20-10h20l20 10 14 24-18 10-6-9v55H40V50l-6 9-18-10z" fill="#111"/>`,
+ `<path d="M10 80q30 0 45-35l20 10q10 25 35 28v20H10z" fill="#F68B1E"/><rect x="10" y="98" width="100" height="10" fill="#111"/>`,
+ `<rect x="28" y="40" width="64" height="72" rx="14" fill="#FFC928"/><path d="M42 45V30a18 18 0 0 1 36 0v15" fill="none" stroke="#111" stroke-width="9"/>`,
+ `<rect x="34" y="12" width="52" height="96" rx="12" fill="#111"/><rect x="40" y="22" width="40" height="70" fill="#8fd3ff"/>`,
+ `<rect x="45" y="14" width="30" height="20" fill="#111"/><rect x="30" y="34" width="60" height="76" rx="16" fill="#e8557a"/><rect x="38" y="60" width="44" height="26" fill="#fff"/>`,
+ `<circle cx="60" cy="60" r="34" fill="#fff" stroke="#111" stroke-width="10"/><path d="M60 60V40M60 60h16" stroke="#111" stroke-width="7"/><rect x="45" y="4" width="30" height="20" fill="#111"/><rect x="45" y="96" width="30" height="20" fill="#111"/>`];
+const tile=(sc,x,y,d,i)=>box(sc,x,y,d,d,'background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(0,0,0,.18)',svg(d*.8,d*.8,'0 0 120 120',PROD[i%6]));
+
+/* planches 756x1344 : toutes les coordonnées ci-dessous sont en pixels de planche */
+const K=1080/756;
+/* boîte d'un groupe d'éléments, déplacée/réduite pour tenir dans les marges */
+function group(parent,dx=0,dy=0,s=1,ox=378,oy=672){const g=box(parent,0,0,756,1344,'');g.style.transformOrigin=`${ox}px ${oy}px`;g.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;return g}
+function board(n,sc){const root=box(sc,0,0,756,1344,'transform-origin:0 0');root.style.transform=`scale(${K})`;
+ const bg=h(root,`<img class="a" src="b${n}_bg.png" style="left:0;top:0;width:756px;height:1344px">`);
+ const sp=(name,parent=root)=>{const[x,y,w,hh]=M[n][name];const e=h(parent,`<img class="a" src="b${n}_${name}.png" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px">`);e.cx=x+w/2;e.cy=y+hh/2;return e};
+ return{root,bg,sp}}
+const hide=(e,t,t0)=>e.style.visibility=t<t0?'hidden':'visible';
+const enter=(e,t,t0,dx=0,dy=0,x={})=>{const k=out(p(t,t0,.5));set(e,{...x,x:(x.x||0)+dx*(1-k),y:(x.y||0)+dy*(1-k),o:p(t,t0,.25)})};
+/* grand chiffre : au centre, puis il fond dans le titre */
+function digit(sc,n){const d=box(sc,390,760,300,300,'border-radius:50%;background:#F68B1E;color:#fff;border:14px solid #fff;font-weight:900;font-size:190px;display:flex;align-items:center;justify-content:center;z-index:5;box-shadow:0 24px 50px rgba(0,0,0,.3)',n);
+ return(t,u,tx,ty)=>{const k=out(p(t,u+.8,.4));set(d,{x:(tx-540)*k,y:(ty-910)*k,s:back(p(t,u+.12,.4))*(1-.7*k),o:t<u+.12?0:1-p(t,u+1.05,.2)})}}
+const float=(t,i,a=6)=>Math.sin(t*2.2+i*1.7)*a;
+
+/* 1 — accroche */
+scene('#F68B1E',sc=>{const b=board(1,sc);
+ const title=b.sp('title');
+ const merchantItems=['box1','box2','box3','phone','receipt','calc','cash1','cash2','moto'].map(n=>b.sp(n));
+ const deco=['clock','pin','jbox','bag'].map(n=>b.sp(n));
+ const me=b.sp('presenter');
+ return t=>{enter(title,t,.15,0,-70);
+  const f=Math.min(t,3.1),a=f*2.2+f*f*f*.45,calm=1-out(p(t,3.1,.15)),amp=(8+f*9)*calm; /* accélère, puis se fige */
+  merchantItems.forEach((e,i)=>set(e,{x:Math.cos(a*1.6+i*2.1)*amp,y:Math.sin(a*1.6+i*2.1)*amp*1.3,r:Math.sin(a+i)*amp*.6,s:back(p(t,.2+i*.09,.4))}));
+  deco.forEach((e,i)=>pop(e,t,.5+i*.15,{y:float(t,i)}));
+  enter(me,t,3.5,520,0,{y:float(t,0,3)})}});
+
+/* 2 — visibilité */
+scene('#fbf6ef',sc=>{const b=board(2,sc);
+ const title=b.sp('title');
+ const glow=box(b.root,120,540,340,340,'border-radius:50%;background:radial-gradient(rgba(255,201,40,.9),rgba(255,201,40,0) 68%)');
+ const store=b.sp('store'),parcel=b.sp('parcel');
+ const pins=[...Array(14)].map((_,i)=>{const e=b.sp('pin'+i);e.style.transformOrigin='bottom';return e});
+ const d=digit(sc,1);
+ return t=>{const u=C[1];d(t,u,200,285);enter(title,t,u+1.0,0,-50);
+  pop(store,t,u+1.4,{y:float(t,1,3)});set(glow,{s:p(t,u+1.6,.5)*(1+.1*Math.sin(t*7)),o:p(t,u+1.6,.5)});
+  pins.forEach((e,i)=>{const t0=u+2.1+i*.15;set(e,{y:-90*(1-out(p(t,t0,.3))),s:back(p(t,t0,.35)),o:t<t0?0:1})});
+  enter(parcel,t,u+1.5,260,-200,{y:float(t,2,10),r:Math.sin(t*2)*5})}});
+
+/* 3 — coût */
+scene('#fff6ea',sc=>{const b=board(3,sc);
+ const top=group(b.root,0,-90),mid=group(b.root,0,-140),low=group(b.root,0,-245);
+ const title=b.sp('title',top);
+ const t1=b.sp('tag1',mid),t2=b.sp('tag2',mid);
+ const coins=[b.sp('coin1',mid),b.sp('coin2',mid),b.sp('check',mid)];
+ const pill=b.sp('pill',low);
+ const d=digit(sc,2);
+ const bounce=(e,t,t0,i)=>{const k=p(t,t0,1);set(e,{y:k<1?-Math.abs(Math.cos(k*Math.PI*2.5))*(1-k)*170:float(t,i,3),r:k<1?0:Math.sin(t*3+i)*1.2,s:back(p(t,t0,.35)),o:t<t0?0:1})};
+ return t=>{const u=C[2];d(t,u,270,375);enter(title,t,u+1.0,0,-50);
+  bounce(t1,t,u+1.35,0);bounce(t2,t,at(2,1)-.1,1);
+  coins.forEach((e,i)=>pop(e,t,u+1.7+i*.15,{y:float(t,i,9)}));enter(pill,t,at(2,2),0,60)}});
+
+/* 4 — services */
+scene('#F68B1E',sc=>{const b=board(4,sc);
+ /* l'en-tête orange descend pour laisser la marge haute */
+ b.bg.style.top='60px';box(b.root,0,0,756,62,'background:'+'#F68B1E;z-index:0');b.root.insertBefore(b.root.lastChild,b.bg);
+ const top=group(b.root,0,80,.85,378,195);
+ const low=group(b.root,0,-187,.82,378,795);
+ const people=group(b.root,0,3,.62,360,550);
+ const title=b.sp('title',top),man=b.sp('man',people);
+ const objs=['parcelA','calc','phone','moto','parcelB','parcelC'].map(n=>b.sp(n,people));
+ const cards=['c1','c2','c3','c4'].map(n=>b.sp(n,low));
+ const d=digit(sc,3);
+ /* case visée, exprimée dans le repère du groupe « people » */
+ const target=c=>{const X=378+(c.cx-378)*.82,Y=795+(c.cy-795)*.82-187;return[360+(X-360)/.62,550+(Y-3-550)/.62]};
+ return t=>{const u=C[3];d(t,u,230,290);enter(title,t,u+1.0,0,-40);enter(man,t,u+1.0,-200,0,{y:float(t,0,4)});
+  objs.forEach((e,i)=>{const c=i<4?cards[i]:cards[i-4],T=i<4?at(3,i)+(i?0:.9):at(3,3)+.2+(i-4)*.15,[x,y]=target(c),k=out(p(t,T,.6));
+   set(e,{x:(x-e.cx)*k,y:(y-e.cy)*k-Math.sin(k*Math.PI)*90+float(t,i,8)*(1-k),s:back(p(t,u+1.1+i*.08,.4))*(1-.7*k),o:k>=1?0:1})});
+  cards.forEach((c,i)=>pop(c,t,at(3,i)+(i?0:.9)+.4))}});
+
+/* 5 — croissance */
+scene('#fff3e2',sc=>{const b=board(5,sc);
+ const top=group(b.root,0,8),low=group(b.root,0,-40,.9,378,435);
+ const title=b.sp('title',top);
+ const st=b.sp('stats',low),fo=b.sp('formation',low),pr=b.sp('promo',low);
+ const extra=[b.sp('arrow',low),b.sp('parcel',low),b.sp('small',low)];
+ const d=digit(sc,4);
+ return t=>{const u=C[4];d(t,u,250,340);enter(title,t,u+1.0,0,-50);
+  enter(fo,t,Math.max(at(4,0),u+1.1),-600,0,{y:float(t,0,4)});enter(pr,t,at(4,1),600,0,{y:float(t,1,4)});enter(st,t,at(4,2)-.2,0,500,{y:float(t,2,4)});
+  extra.forEach((e,i)=>pop(e,t,u+1.6+i*.5,{y:float(t,i+3,12),r:Math.sin(t*2+i)*4}))}});
+
+/* 6 — paiement */
+scene('#fff3e2',sc=>{const b=board(6,sc);
+ const low=group(b.root,0,-62,.93,378,436);
+ const title=b.sp('title');
+ const cal=b.sp('calendar',low);
+ const oks=[1,2,3,4].map(i=>b.sp('ok'+i,low));
+ const par=b.sp('parcel',low),lab=b.sp('label',low),hand=b.sp('hand',low);
+ const money=['coin1','coin2','coin3','cash1','cash2','cash3'].map(n=>b.sp(n,low));
+ const d=digit(sc,5);
+ return t=>{const u=C[5];d(t,u,230,330);enter(title,t,u+.95,0,-50);pop(cal,t,u+.8);
+  oks.forEach((e,i)=>pop(e,t,u+1.1+i*.4));pop(par,t,u+1.2,{y:float(t,0,9)});pop(lab,t,u+1.4,{y:float(t,1,5)});
+  money.forEach((e,i)=>enter(e,t,u+1.6+i*.12,0,-260,{y:float(t,i,8),r:Math.sin(t*3+i)*6}));
+  enter(hand,t,u+2.2,200,120,{y:Math.max(0,Math.sin(t*8))*-8})}});
+
+/* 7 — appel à l'action */
+scene('#F68B1E',sc=>{const b=board(7,sc);
+ const logo=box(b.root,313,178,130,122,'background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 24px rgba(0,0,0,.2)','<img src="logo.png" style="width:114px;height:114px">');
+ const g=group(b.root,0,44,.85,378,258);
+ const me=b.sp('presenter',g),parcel=b.sp('box',g);
+ const icons=['i1','i2','i3','i4','i5'].map(n=>b.sp(n,g));
+ /* libellé corrigé (la planche disait « Millions of clients ») */
+ const lab=box(g,150,434,104,46,'text-align:center;color:#fff;font-weight:700;font-size:16px;line-height:21px;white-space:nowrap','Millions<br>de clients');
+ const ring=box(g,70,946,636,122,'border:6px solid #fff;border-radius:999px');
+ const btn=b.sp('button',g);
+ return t=>{const u=C[6];pop(logo,t,u+.2);enter(me,t,u+.15,0,420,{y:float(t,0,3)});
+  icons.forEach((e,i)=>pop(e,t,u+.4+i*.2,{y:float(t,i,5)}));rise(lab,t,u+.75,10);if(t>u+1)lab.style.transform=`translateY(${float(t,1,5)}px)`;
+  pop(parcel,t,u+1.4,{y:float(t,2,10),r:Math.sin(t*2)*4});
+  const beat=(t-u)%1;pop(btn,t,u+.6,{s:1+.05*Math.sin(beat*Math.PI*2)});set(ring,{s:1+.12*beat,o:t>u+1?1-beat:0})}});
+const sub=document.querySelector('#sub span'),parcel=document.getElementById('parcel');
+window.render=t=>{
+ let s=0;for(let i=1;i<C.length-1;i++)if(t>=C[i])s=i;
+ scenes.forEach((x,i)=>x.sc.style.display=i==s?'block':'none');scenes[s].f(t);
+ const l=L.find((l,i)=>t>=l.t0-.03&&t<Math.min(l.t1+.25,L[i+1]?.t0-.03||C[C.length-1]));
+ sub.style.display=l?'':'none';if(l)sub.innerHTML=l.text.replace(/ ([?!:])/g,'&nbsp;$1').replace('e-mail','<i style="font-style:normal;white-space:nowrap">e-mail</i>');
+ let on=false;for(let i=1;i<C.length-1;i++){const u=(t-C[i]+.38)/.76;if(u>0&&u<1){on=true;
+   const g=Math.sin(Math.PI*u),sc=1+Math.pow(g,3)*14;
+   parcel.style.transform=`translate(${-250+1380*u}px,${1500-1150*u-200*g}px) scale(${sc}) rotate(${(u-.5)*120*(1-g*g*g)}deg)`}}
+ parcel.style.display=on?'block':'none';
+};
+window.ready=Promise.all([document.fonts.load('600 20px P'),document.fonts.load('700 20px P'),document.fonts.load('800 20px P'),document.fonts.load('900 20px P'),...[...document.images].map(i=>i.decode())]);
+</script></body></html>
