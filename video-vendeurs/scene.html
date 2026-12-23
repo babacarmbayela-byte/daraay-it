@@ -1,0 +1,204 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:600;src:url(poppins-latin-600-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(poppins-latin-700-normal.woff2)}
+@font-face{font-family:P;font-weight:800;src:url(poppins-latin-800-normal.woff2)}
+@font-face{font-family:P;font-weight:900;src:url(poppins-latin-900-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;background:#000}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.a{position:absolute;transform-origin:center}
+.title{left:60px;width:960px;top:270px;text-align:center;font-weight:900;font-size:92px;line-height:1.12}
+.sh{box-shadow:0 24px 50px rgba(0,0,0,.22)}
+.who{bottom:0;filter:drop-shadow(0 20px 35px rgba(0,0,0,.4))}
+.chip{border-radius:999px;padding:18px 44px;font-weight:800;white-space:nowrap}
+#sub{position:absolute;left:60px;width:960px;top:1430px;height:140px;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+#sub span{background:rgba(0,0,0,.84);color:#fff;font-weight:700;font-size:42px;line-height:1.3;padding:14px 30px;border-radius:26px;text-align:center;max-width:940px;text-wrap:balance}
+#parcel{position:absolute;left:0;top:0;width:200px;height:200px;z-index:40;display:none}
+.screen{position:absolute;inset:0;background:#f4f4f4;overflow:hidden}
+.screen img{position:absolute;display:block}
+.field{left:50px;width:520px;height:100px;border:3px solid #ccc;border-radius:16px;background:#fff;font-weight:700;font-size:38px;color:#111;padding:22px 30px}
+</style>
+<body>
+<div id="stage"></div>
+<div id="sub"><span></span></div>
+<svg id="parcel" viewBox="0 0 200 200"><rect width="200" height="200" rx="14" fill="#F68B1E"/><rect x="82" width="36" height="200" fill="#FFC928"/><path d="M82 0h36v60l-18-14-18 14z" fill="#e07a10"/><rect x="20" y="145" width="42" height="34" rx="4" fill="#fff"/></svg>
+<script src="timeline.js"></script>
+<script>
+const C=TL.cuts, L=TL.lines, at=(s,i)=>L.find(l=>l.s==s&&l.i==i).t0;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,t0,d)=>clamp((t-t0)/d);
+const out=x=>1-Math.pow(1-x,3);
+const back=x=>x<=0?0:x>=1?1:1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
+const stage=document.getElementById('stage');
+function h(parent,html){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstElementChild;parent.appendChild(e);return e}
+function box(parent,x,y,w,hh,css,inner=''){return h(parent,`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;${css}">${inner}</div>`)}
+function set(e,{x=0,y=0,s=1,r=0,o=1}){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o}
+const pop=(e,t,t0,extra={})=>set(e,{...extra,s:back(p(t,t0,.45))*(extra.s??1),o:t<t0?0:1});
+const rise=(e,t,t0,d=60)=>set(e,{y:(1-out(p(t,t0,.45)))*d,o:p(t,t0,.25)});
+const W=[268,261,267,265,266];
+function who(parent,n,cx,k){const hh=756*k,w=W[n-1]*k;return h(parent,`<img class="a who" src="p${n}.png" style="left:${cx-w/2}px;height:${hh}px;width:${w}px">`)}
+const svg=(w,hh,vb,body)=>`<svg width="${w}" height="${hh}" viewBox="${vb}">${body}</svg>`;
+function blobs(sc,c){const b=[];[[-160,120,420],[800,640,460],[-100,1350,380],[760,1600,420]].forEach(([x,y,d],i)=>b.push(box(sc,x,y,d,d,`border-radius:50%;background:${c};`)));return t=>b.forEach((e,i)=>set(e,{x:Math.sin(t*.6+i*2)*30,y:Math.cos(t*.5+i)*30}))}
+const scenes=[];
+function scene(bg,build){const sc=h(stage,`<div class="sc" style="background:${bg}"></div>`);scenes.push({sc,f:build(sc)})}
+
+/* produits plats */
+const PROD=[
+ `<path d="M30 25l20-10h20l20 10 14 24-18 10-6-9v55H40V50l-6 9-18-10z" fill="#111"/>`,
+ `<path d="M10 80q30 0 45-35l20 10q10 25 35 28v20H10z" fill="#F68B1E"/><rect x="10" y="98" width="100" height="10" fill="#111"/>`,
+ `<rect x="28" y="40" width="64" height="72" rx="14" fill="#FFC928"/><path d="M42 45V30a18 18 0 0 1 36 0v15" fill="none" stroke="#111" stroke-width="9"/>`,
+ `<rect x="34" y="12" width="52" height="96" rx="12" fill="#111"/><rect x="40" y="22" width="40" height="70" fill="#8fd3ff"/>`,
+ `<rect x="45" y="14" width="30" height="20" fill="#111"/><rect x="30" y="34" width="60" height="76" rx="16" fill="#e8557a"/><rect x="38" y="60" width="44" height="26" fill="#fff"/>`,
+ `<circle cx="60" cy="60" r="34" fill="#fff" stroke="#111" stroke-width="10"/><path d="M60 60V40M60 60h16" stroke="#111" stroke-width="7"/><rect x="45" y="4" width="30" height="20" fill="#111"/><rect x="45" y="96" width="30" height="20" fill="#111"/>`];
+const tile=(sc,x,y,d,i)=>box(sc,x,y,d,d,'background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(0,0,0,.18)',svg(d*.8,d*.8,'0 0 120 120',PROD[i%6]));
+
+/* 1 — accroche */
+scene('#F68B1E',sc=>{
+ const bl=blobs(sc,'rgba(255,201,40,.45)');
+ const title=h(sc,`<div class="a title" style="color:#fff">Vendez sur<br><span style="color:#111">Jumia</span></div>`);
+ const shop=box(sc,50,610,610,640,'background:#fff6e8;border-radius:36px;');shop.classList.add('sh');
+ let aw='';for(let i=0;i<7;i++)aw+=`<path d="M${i*94} 0h94v90a47 40 0 0 1-94 0z" fill="${i%2?'#fff':'#111'}"/>`;
+ box(sc,36,570,658,140,'',svg(658,140,'0 0 658 140',aw));
+ [880,1090].forEach(y=>box(sc,80,y,550,22,'background:#a8642d;border-radius:10px'));
+ const phone=box(sc,720,640,300,590,'background:#111;border-radius:52px;padding:16px','<div style="width:100%;height:100%;background:#fff;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:44px;color:#F68B1E">'+svg(170,170,'0 0 24 24','<path d="M3 4h2l2.5 11h10l2.5-8H6.5" fill="none" stroke="#F68B1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.8"/><circle cx="17" cy="20" r="1.8"/>')+'<b class="n"></b></div>');phone.classList.add('sh');
+ const items=[...Array(6)].map((_,i)=>{const x=95+(i%3)*185,y=730+Math.floor(i/3)*210;return{e:tile(sc,x,y,150,i),x,y}});
+ const me=who(sc,3,330,1.55);
+ return t=>{bl(t);rise(title,t,.15,-80);
+  items.forEach((it,i)=>{const t0=1.2+i*.55,k=out(p(t,t0,.9));const e=back(p(t,.25+i*.09,.4));
+   set(it.e,{x:(795-it.x)*k,y:(840-it.y)*k-Math.sin(k*Math.PI)*230,s:e*(1-.75*k),r:k*200,o:k>=1?0:1})});
+  set(phone,{y:Math.sin(t*3)*8,s:1+.06*Math.max(0,Math.sin((t-1.2)*11.4))*(t>2&&t<5.5)});
+  set(me,{x:-(1-out(p(t,2.6,.8)))*640,y:Math.sin(t*2.2)*4})}});
+
+/* 2 — promesse */
+scene('#111',sc=>{
+ const bl=blobs(sc,'rgba(246,139,30,.20)');
+ const title=h(sc,`<div class="a title" style="color:#fff;top:280px">Gratuit.<br><span style="color:#F68B1E">Moins de 5 minutes.</span></div>`);
+ title.style.fontSize='82px';
+ let ticks='';for(let i=0;i<12;i++)ticks+=`<rect x="296" y="112" width="8" height="30" rx="4" fill="#111" transform="rotate(${i*30} 300 330)"/>`;
+ const ch=box(sc,240,600,600,620,'',svg(600,620,'0 0 600 620',`<rect x="265" y="0" width="70" height="60" rx="14" fill="#FFC928"/><rect x="462" y="66" width="66" height="50" rx="12" fill="#FFC928" transform="rotate(42 495 91)"/><circle cx="300" cy="330" r="270" fill="#F68B1E"/><circle cx="300" cy="330" r="222" fill="#fff"/><path id="arc" fill="#FFC928"/>${ticks}<rect id="hand" x="292" y="160" width="16" height="185" rx="8" fill="#111"/><circle cx="300" cy="330" r="26" fill="#111"/>`));
+ const badge=box(sc,300,1190,480,170,'background:#FFC928;border-radius:999px;font-weight:900;font-size:98px;color:#111;display:flex;align-items:center;justify-content:center','Gratuit');badge.classList.add('sh');
+ const hand=ch.querySelector('#hand'),arc=ch.querySelector('#arc');
+ return t=>{const u=t-C[1];bl(t);rise(title,t,C[1]+.2,-60);pop(ch,t,C[1]+.25);
+  const a=out(p(u,.5,3.2))*150;hand.setAttribute('transform',`rotate(${a} 300 330)`);
+  const r=Math.PI*a/180;arc.setAttribute('d',`M300 330V140A190 190 0 0 1 ${300+190*Math.sin(r)} ${330-190*Math.cos(r)}z`);
+  const b=p(u,1.1,1.1);const y=b<1?-Math.abs(Math.cos(b*Math.PI*2.5))*(1-b)*260:0;
+  set(badge,{y,s:back(p(u,1.1,.4)),r:-6,o:u<1.1?0:1})}});
+
+/* 3 — inscription */
+scene('linear-gradient(#fff4e6,#ffd9a8)',sc=>{
+ const names=['Pays','E-mail et téléphone','Mot de passe','Boutique'];
+ const title=h(sc,`<div class="a title" style="color:#111;top:262px;font-size:70px"></div>`);
+ const rail=box(sc,140,432,800,14,'background:#cfcfcf;border-radius:8px');
+ const fill=h(rail,'<div style="height:14px;background:#F68B1E;border-radius:8px"></div>');
+ const dots=names.map((_,i)=>box(sc,140+i*800/3-48,391,96,96,'border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:46px;color:#fff;border:6px solid #fff;box-shadow:0 10px 22px rgba(0,0,0,.18)'));
+ const phone=box(sc,40,530,650,1150,'background:#111;border-radius:76px;padding:20px');phone.classList.add('sh');
+ const inner=h(phone,'<div style="position:relative;width:610px;height:1110px;border-radius:58px;overflow:hidden;background:#f4f4f4"></div>');
+ const scr=[...Array(5)].map(()=>h(inner,'<div class="screen"></div>'));
+ h(scr[0],'<div style="position:absolute;left:25px;top:110px;width:560px;height:720px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)"><img src="s0.png" style="width:1400px;left:0;top:40px"></div>');
+ /* le bouton « Vendre sur Jumia » est à (336,558)px dans la capture de 1720 px */
+ const ring=h(scr[0],'<div class="a" style="left:66px;top:556px;width:484px;height:100px;border:10px solid #F68B1E;border-radius:22px"></div>');
+ h(scr[0],'<div class="a" style="left:0;top:30px;width:610px;text-align:center;font-weight:800;font-size:44px;color:#111">Vendor Center</div>');
+ h(scr[1],'<img src="s1.png" style="width:610px;left:0;top:120px">');
+ h(scr[2],'<img src="s2.png" style="width:610px;left:0;top:100px">');
+ const head=(s,tx,ic)=>h(s,`<div class="a" style="left:0;top:110px;width:610px;text-align:center"><div style="display:inline-flex;width:210px;height:210px;border-radius:50%;background:#F68B1E;align-items:center;justify-content:center">${svg(120,120,'0 0 24 24',ic)}</div><div style="font-weight:800;font-size:46px;margin-top:30px">${tx}</div></div>`);
+ head(scr[3],'Mot de passe','<rect x="4" y="10" width="16" height="12" rx="2" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/>');
+ const pw=h(scr[3],'<div class="a field" style="top:470px;letter-spacing:8px"></div>');
+ h(scr[3],'<div class="a field" style="top:610px;background:#F68B1E;border:0;color:#fff;text-align:center">Continuer</div>');
+ head(scr[4],'Votre boutique','<path d="M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13h14v9h-5v-6h-4v6H5z" fill="#fff"/>');
+ const fl=['Nom de la boutique','Adresse'].map((x,i)=>h(scr[4],`<div class="a field" style="top:${470+i*140}px;color:#888">${x}</div>`));
+ const prof=who(sc,4,890,1.62),smile=who(sc,2,890,1.62);
+ const T=[at(2,1),at(2,2),at(2,3),at(2,4)];
+ return t=>{let k=-1;T.forEach((v,i)=>{if(t>=v-.1)k=i});
+  title.textContent=k<0?'Vendre sur Jumia':`${k+1}  ${names[k]}`;
+  rise(title,t,k<0?C[2]+.2:T[k]-.1,40);
+  dots.forEach((d,i)=>{const done=i<k||(i==k&&t>T[i]+.9)||(t>C[3]-1);d.style.background=done||i==k?'#F68B1E':'#bbb';d.textContent=done?'✓':i+1;
+   const tc=i==k?T[i]-.1:-9;set(d,{s:1+.35*Math.sin(Math.PI*p(t,tc,.4))})});
+  const prog=k<0?0:(k+out(p(t,T[k],.6))-1)/3;fill.style.width=clamp(prog)*100+'%';
+  const cur=k+1;scr.forEach((s,i)=>{const t0=i==0?C[2]:T[i-1]-.1;s.style.display=i==cur||i==cur-1?'block':'none';s.style.zIndex=i;s.style.transform=`translateX(${i==cur&&i>0?(1-out(p(t,t0,.4)))*610:0}px)`});
+  const tap=C[2]+2.4;set(ring,{s:1+.08*Math.sin(t*7)-.12*Math.sin(Math.PI*p(t,tap,.3)),o:p(t,C[2]+1.6,.3)});
+  pw.textContent='•'.repeat(Math.floor(p(t,T[2]+.3,1.2)*9));
+  fl.forEach((f,i)=>f.style.borderColor=t>T[3]+.3+i*.5?'#F68B1E':'#ccc');
+  set(phone,{y:(1-out(p(t,C[2]+.1,.7)))*900});
+  const end=t>=T[3];set(prof,{x:(1-out(p(t,C[2]+.4,.7)))*500,y:Math.sin(t*2)*4,o:end?0:1});set(smile,{y:Math.sin(t*2)*4,o:end?1:0})}});
+
+/* 4 — documents */
+scene('#111',sc=>{
+ const bl=blobs(sc,'rgba(255,201,40,.14)');
+ const title=h(sc,`<div class="a title" style="color:#fff;font-size:76px">Préparez<br><span style="color:#FFC928">vos documents</span></div>`);
+ const folder=(x,label,sub,doc)=>{const g=box(sc,x,600,450,470,'');
+  box(g,20,0,200,80,'background:#c96a0c;border-radius:26px 26px 0 0');box(g,20,50,410,290,'background:#c96a0c;border-radius:0 30px 30px 30px');
+  const d=box(g,75,20,300,230,'background:#fff;border-radius:20px;box-shadow:0 12px 24px rgba(0,0,0,.3)',svg(300,230,'0 0 300 230',doc));
+  const front=box(g,0,160,450,200,'background:#F68B1E;border-radius:30px;transform-origin:bottom');
+  const lab=box(g,0,385,450,120,'text-align:center;color:#fff;font-weight:900;font-size:50px;line-height:1.2',`${label} :<br><span style="color:#FFC928;font-size:${sub.length>6?36:56}px">${sub}</span>`);
+  return{g,d,front,lab}};
+ const a=folder(50,'Particulier','CNI','<rect x="24" y="30" width="80" height="96" rx="10" fill="#F68B1E"/><circle cx="64" cy="66" r="18" fill="#fff"/><path d="M36 116a28 24 0 0 1 56 0z" fill="#fff"/><g fill="#111"><rect x="126" y="38" width="150" height="18" rx="9"/><rect x="126" y="74" width="120" height="14" rx="7"/><rect x="126" y="104" width="135" height="14" rx="7"/></g>');
+ const b=folder(580,'Entreprise','registre de commerce','<g fill="#111"><rect x="60" y="28" width="180" height="20" rx="10"/><rect x="34" y="72" width="232" height="12" rx="6"/><rect x="34" y="100" width="232" height="12" rx="6"/><rect x="34" y="128" width="150" height="12" rx="6"/></g><circle cx="224" cy="150" r="30" fill="#F68B1E"/><path d="M210 150l10 10 18-20" stroke="#fff" stroke-width="8" fill="none"/>');
+ const pay=box(sc,90,1145,900,250,'background:#fff;border-radius:40px;display:flex;align-items:center;gap:34px;padding:0 44px',
+  svg(170,150,'0 0 170 150','<rect x="6" y="30" width="150" height="100" rx="18" fill="#F68B1E"/><rect x="6" y="52" width="150" height="24" fill="#111"/><circle cx="135" cy="35" r="30" fill="#FFC928"/><path d="M122 35l9 9 17-18" stroke="#111" stroke-width="7" fill="none"/>')+
+  '<div style="font-weight:800;font-size:46px;line-height:1.3;color:#111">Pour tous : <br><span style="color:#d46f08">coordonnées bancaires ou&nbsp;Wave</span></div>');
+ return t=>{bl(t);rise(title,t,C[3]+.2,-60);
+  [[a,at(3,1)],[b,at(3,2)]].forEach(([f,t0],i)=>{pop(f.g,t,C[3]+.5+i*.2);
+   const o=out(p(t,t0-.3,.4));f.front.style.transform=`perspective(700px) rotateX(${-o*32}deg)`;
+   set(f.d,{y:-(1-p(t,t0,.6))*260-20*o+95*out(p(t,t0+.1,.6)),r:(i?6:-6),o:t<t0-.1?0:1});rise(f.lab,t,t0)});
+  rise(pay,t,at(3,3)-.1,240)}});
+
+/* 5 — lancement */
+scene('#FFC928',sc=>{
+ const bl=blobs(sc,'rgba(255,255,255,.35)');
+ const words=['Formez-vous.','Publiez.','Vendez.'].map((w,i)=>h(sc,`<div class="a title" style="top:${262+i*96}px;font-size:80px;color:${i==1?'#fff':'#111'}">${w}</div>`));
+ const cap=box(sc,330,720,420,420,'background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center',svg(280,280,'0 0 24 24','<path d="M12 4L1 9l11 5 11-5z" fill="#F68B1E"/><path d="M5 12v4c2 3 12 3 14 0v-4l-7 3z" fill="#fff"/><path d="M22 9.5v7" stroke="#FFC928" stroke-width="1.3"/>'));cap.classList.add('sh');
+ const store=box(sc,100,600,880,800,'background:#fff;border-radius:48px;overflow:hidden','<div style="height:110px;background:#F68B1E;color:#fff;font-weight:800;font-size:46px;display:flex;align-items:center;justify-content:center">Ma boutique en ligne</div>');store.classList.add('sh');
+ const cards=[...Array(6)].map((_,i)=>{const c=box(store,32+(i%3)*278,140+Math.floor(i/3)*325,260,305,'background:#f4f4f4;border-radius:30px',svg(220,220,'0 0 120 120',PROD[i])+'<div style="margin:6px 24px;height:16px;border-radius:8px;background:#bbb;width:180px"></div><div style="margin:14px 24px;height:22px;border-radius:11px;background:#F68B1E;width:100px"></div>');c.firstElementChild.style.margin='8px 20px';return c});
+ const sw=at(4,1);
+ return t=>{bl(t);words.forEach((w,i)=>rise(w,t,i==0?C[4]+.2:sw+(i-1)*.75,50));
+  set(cap,{s:back(p(t,C[4]+.3,.45))*(1-out(p(t,sw-.3,.3))),r:Math.sin(t*4)*5,o:t<sw?1:0});
+  rise(store,t,sw-.15,500);cards.forEach((c,i)=>pop(c,t,sw+.15+i*.22))}});
+
+/* 6 — avantages */
+scene('#fff',sc=>{
+ const bl=blobs(sc,'rgba(246,139,30,.12)');
+ const title=h(sc,`<div class="a title" style="color:#111;font-size:80px">Paiement<br><span style="color:#F68B1E">chaque semaine</span></div>`);
+ /* contour simplifié du Sénégal [longitude, latitude] */
+ const pts=[[-17.53,14.75],[-17.2,14.9],[-16.55,15.8],[-16.45,16.1],[-16.25,16.5],[-15.6,16.55],[-14.9,16.65],[-14.3,16.6],[-13.7,16.15],[-13.3,16.1],[-12.85,15.3],[-12.2,14.75],[-12,14.2],[-11.4,13.4],[-11.4,12.95],[-11.45,12.45],[-12.4,12.35],[-13.05,12.65],[-13.7,12.68],[-15.2,12.68],[-16.4,12.35],[-16.8,12.45],[-16.75,13.06],[-15.8,13.16],[-15.3,13.38],[-14.6,13.35],[-13.85,13.45],[-14.4,13.65],[-15.1,13.6],[-15.5,13.6],[-16.55,13.6],[-16.75,14.05],[-17.2,14.55],[-17.45,14.65]];
+ const xy=([a,b])=>[(a+17.53)*135+20,(16.7-b)*138+20];
+ const path=pts.map((q,i)=>(i?'L':'M')+xy(q).join(' ')).join('')+'z';
+ const [dx,dy]=xy([-17.3,14.73]),ends=[[-15.9,16.0],[-12.6,13.8],[-16.3,12.8]].map(xy);
+ const map=box(sc,100,520,880,660,'',svg(880,660,'0 0 880 660',`<path d="${path}" transform="translate(0 18)" fill="#d98a3a"/><path d="${path}" fill="#ffd39a" stroke="#F68B1E" stroke-width="7" stroke-linejoin="round"/>`+ends.map(([x,y])=>`<path d="M${dx} ${dy}Q${(dx+x)/2} ${Math.min(dy,y)-60} ${x} ${y}" fill="none" stroke="#111" stroke-width="5" stroke-dasharray="12 14"/><circle cx="${x}" cy="${y}" r="15" fill="#111"/>`).join('')+`<circle cx="${dx}" cy="${dy}" r="17" fill="#F68B1E" stroke="#111" stroke-width="6"/><text x="${dx-10}" y="${dy+75}" font-family="P" font-weight="800" font-size="34">Dakar</text>`));
+ const truck=box(sc,0,0,190,120,'',svg(190,120,'0 0 190 120','<rect x="5" y="10" width="115" height="80" rx="12" fill="#F68B1E"/><path d="M120 35h38l24 30v25h-62z" fill="#e0740c"/><path d="M130 45h24l15 20h-39z" fill="#fff"/><g fill="#111"><circle cx="42" cy="94" r="20"/><circle cx="145" cy="94" r="20"/></g><g fill="#fff"><circle cx="42" cy="94" r="7"/><circle cx="145" cy="94" r="7"/></g>'));
+ let days='';for(let i=0;i<7;i++)days+=`<rect x="${20+i*52}" y="105" width="42" height="60" rx="10" fill="${i==4?'#F68B1E':'#e6e6e6'}"/>`;
+ const cal=box(sc,120,1150,400,200,'',svg(400,200,'0 0 400 200',`<rect x="2" y="20" width="396" height="175" rx="28" fill="#fff" stroke="#111" stroke-width="8"/><path d="M6 72h388" stroke="#111" stroke-width="8"/><rect x="80" width="22" height="48" rx="11" fill="#111"/><rect x="298" width="22" height="48" rx="11" fill="#111"/>${days}<path d="M231 134l8 9 15-18" stroke="#fff" stroke-width="7" fill="none"/>`));
+ const coins=[...Array(7)].map((_,i)=>box(sc,i<4?620:770,1300-(i<4?i:i-4)*36,140,56,'background:#FFC928;border:6px solid #111;border-radius:50%'));
+ const note=h(sc,`<div class="a" style="left:60px;width:960px;top:1376px;text-align:center;font-weight:600;font-size:32px;color:#555">Commission et frais d'expédition par vente</div>`);
+ return t=>{bl(t);rise(title,t,C[5]+.15,-60);pop(map,t,C[5]+.2);
+  const k=p(t,C[5]+.5,2.4),[x,y]=ends[1];const q=out(k);
+  set(truck,{x:100+(1-q)**2*dx+2*(1-q)*q*(dx+x)/2+q*q*x-95,y:520+(1-q)**2*dy+2*(1-q)*q*(Math.min(dy,y)-60)+q*q*y-90,o:p(t,C[5]+.4,.2)});
+  const w=at(5,1);pop(cal,t,w-.2);coins.forEach((c,i)=>rise(c,t,w+i*.13,-220));rise(note,t,w,20)}});
+
+/* 7 — appel à l'action */
+scene('#F68B1E',sc=>{
+ const bl=blobs(sc,'rgba(255,201,40,.45)');
+ const logo=box(sc,390,255,300,300,'background:#fff;border-radius:56px;padding:14px','<img src="logo.png" style="width:272px;height:272px">');logo.classList.add('sh');
+ const url=box(sc,60,585,960,190,'background:#fff;border-radius:42px;text-align:center;font-weight:800;color:#111;padding-top:24px','<div style="font-size:52px;line-height:1.3">Inscrivez-vous :</div><div style="font-size:47px;color:#c96400">vendorcenter.jumia.com/sign-up</div>');url.classList.add('sh');
+ const btn=box(sc,230,810,620,130,'background:#111;border:8px solid #FFC928;border-radius:999px;color:#fff;font-weight:900;font-size:54px;display:flex;align-items:center;justify-content:center','Commencez à vendre');btn.style.fontSize='46px';btn.classList.add('sh');
+ const ring=box(sc,230,810,620,130,'border:8px solid #fff;border-radius:999px');
+ const a=who(sc,2,540,1.5),b=who(sc,5,540,1.5);
+ return t=>{bl(t);pop(logo,t,C[6]+.2);rise(url,t,C[6]+.4);
+  const beat=(t-C[6])%1;pop(btn,t,C[6]+.7,{s:1+.06*Math.sin(beat*Math.PI*2)});
+  set(ring,{s:1+beat*.22,o:t>C[6]+1?1-beat:0});
+  const talk=t>at(6,1)-.1&&t<48.8;const y=(1-out(p(t,C[6]+.1,.6)))*700+Math.sin(t*2)*4;
+  set(a,{y,o:talk?0:1});set(b,{y,o:talk?1:0})}});
+
+const sub=document.querySelector('#sub span'),parcel=document.getElementById('parcel');
+window.render=t=>{
+ let s=0;for(let i=1;i<7;i++)if(t>=C[i])s=i;
+ scenes.forEach((x,i)=>x.sc.style.display=i==s?'block':'none');scenes[s].f(t);
+ const l=L.find((l,i)=>t>=l.t0-.03&&t<Math.min(l.t1+.25,L[i+1]?.t0-.03||50));
+ sub.style.display=l?'':'none';if(l)sub.innerHTML=l.text.replace(/ ([?!:])/g,'&nbsp;$1').replace('e-mail','<i style="font-style:normal;white-space:nowrap">e-mail</i>');
+ let on=false;for(let i=1;i<7;i++){const u=(t-C[i]+.38)/.76;if(u>0&&u<1){on=true;
+   const g=Math.sin(Math.PI*u),sc=1+Math.pow(g,3)*14;
+   parcel.style.transform=`translate(${-250+1380*u}px,${1500-1150*u-200*g}px) scale(${sc}) rotate(${(u-.5)*120*(1-g*g*g)}deg)`}}
+ parcel.style.display=on?'block':'none';
+};
+window.ready=Promise.all([document.fonts.load('600 20px P'),document.fonts.load('700 20px P'),document.fonts.load('800 20px P'),document.fonts.load('900 20px P'),...[...document.images].map(i=>i.decode())]);
+</script></body></html>
